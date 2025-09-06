@@ -1,0 +1,122 @@
+/* Blue Theme (navy / blue / sky / white) — no build step needed */
+:root{
+  /* backgrounds */
+  --bg-0:#ffffff;        /* white */
+  --bg-1:#f2f8ff;        /* sky tint */
+  --bg-2:#e9f3ff;
+
+  /* blue scale */
+  --primary-50:#f5f9ff;
+  --primary-100:#eaf4ff;
+  --primary-200:#cfe8ff; /* sky */
+  --primary-300:#7ec3ff;
+  --primary-400:#3ea0ff;
+  --primary-500:#2f80ed; /* blue */
+  --primary-600:#1f6fe0;
+  --primary-700:#0a2540; /* navy */
+
+  /* text + misc */
+  --text-0:#0a2540;      /* navy for headings */
+  --text-1:#1d3557;      /* dark blue for body */
+  --muted:#6b7a8c;
+  --border:#d7e6f4;
+  --shadow:0 8px 24px rgba(47,128,237,.12);
+}
+
+html,body{
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--bg-1), transparent 60%),
+    radial-gradient(1000px 500px at 110% 10%, var(--bg-2), transparent 60%),
+    var(--bg-0);
+  color:var(--text-1);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+  line-height:1.45;
+  margin:0;
+}
+
+/* Generic containers already in your blades */
+.wrap{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:var(--shadow); margin:16px auto; }
+.card{ background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); padding:12px; }
+.grid{ gap:14px; }
+
+/* Topbar (applies to your existing partial) */
+.topbar, header.site{
+  background: linear-gradient(180deg, var(--primary-100), #ffffff);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:50;
+  backdrop-filter:saturate(1.2) blur(3px);
+}
+.topbar a, header.site a{ text-decoration:none; color:var(--text-1); }
+.topbar .brand{ font-weight:700; color:var(--primary-700); }
+
+/* Headings */
+h1,h2,h3{ color:var(--text-0); letter-spacing:.2px; }
+h1{ font-size:26px; }
+h2{ font-size:20px; }
+
+/* Muted text */
+.muted{ color:var(--muted)!important; }
+
+/* Tables */
+table{ width:100%; border-collapse:collapse; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+th{ background:var(--primary-50); color:var(--text-0); font-weight:600; }
+th,td{ border:1px solid var(--border); padding:8px; vertical-align:top; }
+tbody tr:hover{ background:var(--primary-50); transition: background .15s ease; }
+
+/* Links & Buttons */
+a{ color:var(--primary-700); }
+a:hover{ color:var(--primary-600); }
+
+.btn, .btn-link, button, input[type=submit]{
+  --bg:#fff; --fg:var(--primary-700);
+  background:var(--bg); color:var(--fg);
+  border:1px solid var(--primary-200);
+  border-radius:10px; padding:8px 12px; cursor:pointer;
+  transition:all .15s ease;
+}
+.btn{
+  background:linear-gradient(180deg, var(--primary-500), var(--primary-600));
+  color:#fff; border-color:transparent; box-shadow:0 6px 18px rgba(47,128,237,.22);
+}
+.btn:hover{ filter:brightness(1.05); box-shadow:0 8px 22px rgba(47,128,237,.28); transform:translateY(-1px); }
+.btn:active{ transform:translateY(0); }
+.btn-link{ border:none; background:transparent; color:var(--primary-700); padding:0; }
+.btn-link:hover{ color:var(--primary-600); }
+
+/* Tags / badges */
+.badge{
+  background:var(--primary-100);
+  color:var(--primary-700);
+  border:1px solid var(--primary-200);
+  border-radius:999px;
+  padding:3px 8px;
+  font-weight:600;
+  font-size:12px;
+}
+
+/* Forms */
+input[type=text], input[type=date], input[type=email], input[type=password],
+textarea, select{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  background:#fff;
+  outline:none;
+  width:100%;
+  transition:border .15s ease, box-shadow .15s ease;
+}
+input:focus, textarea:focus, select:focus{
+  border-color:var(--primary-300);
+  box-shadow:0 0 0 3px rgba(62,160,255,.22);
+}
+
+/* Pagination (Laravel default) */
+.pagination{ display:flex; gap:8px; align-items:center; }
+.pagination a, .pagination span{
+  padding:6px 10px; border:1px solid var(--border); border-radius:8px; text-decoration:none; background:#fff;
+}
+.pagination .active span{
+  background:var(--primary-200);
+  color:#0b2742;
+  border-color:var(--primary-300);
+}
