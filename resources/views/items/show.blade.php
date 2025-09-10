@@ -74,9 +74,22 @@
     .itemshow .btn:hover{ filter:brightness(1.06); box-shadow:0 16px 34px rgba(47,128,237,.32); transform:translateY(-2px); }
     .itemshow .btn:active{ transform:translateY(0); }
 
+    /* Small pill button (for comment delete) */
+    .itemshow .btn-link{
+      background:#fff; color:var(--primary-700);
+      border:1px solid var(--primary-200);
+      padding:6px 10px; border-radius:10px; cursor:pointer;
+      text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+    }
+    .itemshow .btn-link:hover{ border-color:var(--primary-300); }
+
     .itemshow .back{ margin-top:18px; display:inline-block; color:var(--primary-700); font-weight:700; }
     .itemshow .back:hover{ color:var(--primary-600); }
     .itemshow .hint{ color:var(--muted); font-size:12px; margin-top:6px; }
+
+    /* Comments */
+    .itemshow .comment{ border:1px solid var(--border); border-radius:12px; padding:10px; margin:8px 0; background:#f8fbff; }
+    .itemshow .comment .meta{ font-size:12px; color:var(--muted); }
   </style>
 
   <!-- Theme (colors) -->
@@ -109,6 +122,9 @@
               : asset('images/'.$item->image))
         : null;
       $markAs = $item->status === 'Lost' ? 'Claimed' : 'Returned';
+
+      // Eager-load users for comments right here (keeps backend untouched)
+      $comments = $item->comments()->with('user')->latest()->get();
     @endphp
 
     <div class="grid">
@@ -125,6 +141,51 @@
           <p><strong>Location:</strong> {{ $item->location }}</p>
           <p style="white-space:pre-wrap">{{ $item->description }}</p>
         </div>
+
+        <!-- COMMENTS -->
+        <div class="card">
+          <h3 style="margin:0 0 8px;color:var(--text-0)">
+            Comments
+            <span class="muted">({{ $comments->count() }})</span>
+          </h3>
+
+          @forelse($comments as $c)
+            <div class="comment">
+              <div><strong>{{ $c->user->name ?? 'User' }}</strong></div>
+              <div style="white-space:pre-wrap">{{ $c->body }}</div>
+              <div class="meta">{{ $c->created_at->format('Y-m-d H:i') }} • {{ $c->created_at->diffForHumans() }}</div>
+
+              @auth
+                @if(auth()->id() === $c->user_id || auth()->id() === $item->user_id)
+                  <form method="POST" action="{{ route('comments.destroy', $c) }}" style="margin-top:6px"
+                        onsubmit="return confirm('Delete this comment?');">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn-link">Delete</button>
+                  </form>
+                @endif
+              @endauth
+            </div>
+          @empty
+            <p class="muted" style="margin:6px 0 0">No comments yet.</p>
+          @endforelse
+
+          @auth
+            <hr style="border:none;border-top:1px solid var(--border); margin:12px 0">
+            <form method="POST" action="{{ route('comments.store', $item) }}">
+              @csrf
+              <label for="body"><strong>Add a comment</strong></label>
+              <textarea id="body" name="body" rows="3" required>{{ old('body') }}</textarea>
+              <div style="margin-top:10px">
+                <button type="submit" class="btn">Post Comment</button>
+              </div>
+            </form>
+          @else
+            <p class="muted" style="margin-top:10px">
+              Please <a href="{{ route('login.form') }}">log in</a> to comment.
+            </p>
+          @endauth
+        </div>
+        <!-- /COMMENTS -->
       </div>
 
       <div>

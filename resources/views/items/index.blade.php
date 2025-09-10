@@ -78,6 +78,30 @@
 
     .list .actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
     .list .top-actions{ margin:0 0 12px 0; }
+
+    /* Filters bar */
+    .list .filters{ margin:12px 0 16px; }
+    .list .filters form{ display:grid; gap:10px; }
+    .list .filters .grid{
+      display:grid; gap:10px;
+      grid-template-columns: repeat(6, minmax(0,1fr));
+    }
+    .list .filters label{ font-weight:800; color:var(--text-0); display:block; margin-bottom:4px; }
+    .list .filters input[type="text"],
+    .list .filters input[type="date"],
+    .list .filters select{
+      width:100%; border:1px solid var(--border); border-radius:10px; padding:9px 10px; background:#fff; outline:none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    .list .filters input:focus,
+    .list .filters select:focus{ border-color:var(--primary-300); box-shadow:0 0 0 3px rgba(62,160,255,.22); }
+    .list .filters .row-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+    @media (max-width: 980px){
+      .list .filters .grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 560px){
+      .list .filters .grid{ grid-template-columns: 1fr; }
+    }
   </style>
 
   <!-- Theme MUST load after the page <style> so variables apply -->
@@ -101,6 +125,61 @@
       <a class="btn" href="{{ route('items.create') }}">Post Lost/Found Item</a>
     @endauth
   </div>
+
+  <!-- NEW: Filters (GET) — drives ItemController@index logic without changing backend -->
+  <div class="card filters">
+    <form method="GET" action="{{ route('items.index') }}">
+      <div class="grid">
+        <div>
+          <label for="q">Search</label>
+          <input id="q" type="text" name="q" value="{{ request('q','') }}" placeholder="Title, description, location">
+        </div>
+        <div>
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="">Any</option>
+            <option value="Lost"  {{ request('status')==='Lost' ? 'selected':'' }}>Lost</option>
+            <option value="Found" {{ request('status')==='Found'? 'selected':'' }}>Found</option>
+          </select>
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="">Any</option>
+            @foreach(($categories ?? []) as $cat)
+              <option value="{{ $cat }}" {{ request('category')===$cat ? 'selected':'' }}>{{ $cat }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label for="location">Location</label>
+          <input id="location" type="text" name="location" value="{{ request('location','') }}" placeholder="Area, campus…">
+        </div>
+        <div>
+          <label for="from">From</label>
+          <input id="from" type="date" name="from" value="{{ request('from') }}">
+        </div>
+        <div>
+          <label for="to">To</label>
+          <input id="to" type="date" name="to" value="{{ request('to') }}">
+        </div>
+        <div>
+          <label for="state">State</label>
+          <select id="state" name="state">
+            <option value="">Any</option>
+            <option value="active" {{ request('state')==='active' ? 'selected':'' }}>Active</option>
+            <option value="closed" {{ request('state')==='closed' ? 'selected':'' }}>Closed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-actions" style="margin-top:6px;">
+        <a class="btn-link" href="{{ route('items.index') }}">Reset</a>
+        <button type="submit" class="btn">Apply Filters</button>
+      </div>
+    </form>
+  </div>
+  <!-- /Filters -->
 
   <div class="card">
     <table>
